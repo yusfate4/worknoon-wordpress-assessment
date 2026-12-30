@@ -61,28 +61,14 @@ function worknoon_save_testimonial_meta($post_id) {
         update_post_meta($post_id, '_testimonial_job_title', sanitize_text_field($_POST['testimonial_job_title']));
     }
     if (isset($_POST['testimonial_rating'])) {
-        update_post_meta($post_id, '_testimonial_rating', absint($_POST['testimonial_rating']));
+        update_post_meta($post_id, '_testimonial_rating', min(5, max(1, absint($_POST['testimonial_rating']))));
     }
 }
 add_action('save_post_testimonial', 'worknoon_save_testimonial_meta');
 
-// 4. Inject Google Analytics
-function worknoon_add_google_analytics() {
-    ?>
-    <!-- Google Analytics Integration -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX"></script>
-    <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
-      gtag('config', 'G-XXXXXXXXXX');
-    </script>
-    <?php
-}
-add_action('wp_head', 'worknoon_add_google_analytics');
 
 // 5. Shortcode to Display Testimonials in Elementor
-// 5. Shortcode to Display Testimonials in Elementor (Clean Classes)
+
 function worknoon_testimonials_shortcode() {
     $args = array('post_type' => 'testimonial', 'posts_per_page' => 3);
     $query = new WP_Query($args);
@@ -95,20 +81,20 @@ function worknoon_testimonials_shortcode() {
             $query->the_post();
             $job_title = get_post_meta(get_the_ID(), '_testimonial_job_title', true);
             $rating = get_post_meta(get_the_ID(), '_testimonial_rating', true);
-            $stars = str_repeat('⭐', $rating ? $rating : 5);
+           $stars = str_repeat('⭐', $rating ? min(5, absint($rating)) : 5);
             $image = get_the_post_thumbnail(get_the_ID(), 'thumbnail', array('class' => 'worknoon-author-img'));
 
             // Card wrapper
             $output .= '<div class="worknoon-testimonial-card">';
             
             $output .= '<div class="worknoon-stars">' . $stars . '</div>';
-            $output .= '<div class="worknoon-quote">"' . get_the_content() . '"</div>';
+            $output .= '<div class="worknoon-quote">"' . wp_kses_post(get_the_content()) . '"</div>';
             
             // Author section
             $output .= '<div class="worknoon-author-meta">';
             if ($image) $output .= '<div class="worknoon-image-wrapper">' . $image . '</div>';
             $output .= '<div class="worknoon-author-details">';
-            $output .= '<strong>' . get_the_title() . '</strong><br>';
+            $output .= '<strong>' . esc_html(get_the_title()) . '</strong><br>';
             $output .= '<span>' . esc_html($job_title) . '</span>';
             $output .= '</div>'; // close details
             
