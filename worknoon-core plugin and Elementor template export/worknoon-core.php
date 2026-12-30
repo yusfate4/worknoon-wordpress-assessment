@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Worknoon Core Systems
  * Description: Registers Custom Post Types, Meta Boxes, and Shortcodes for the Worknoon Assessment.
- * Version: 1.1
+ * Version: 1.2
  * Author: Yusuf Dahud
  */
 
@@ -66,8 +66,7 @@ function worknoon_save_testimonial_meta($post_id) {
 }
 add_action('save_post_testimonial', 'worknoon_save_testimonial_meta');
 
-
-// 5. Shortcode to Display Testimonials in Elementor
+// 4. Shortcode to Display Testimonials in Elementor
 
 function worknoon_testimonials_shortcode() {
     $args = array('post_type' => 'testimonial', 'posts_per_page' => 3);
@@ -81,7 +80,7 @@ function worknoon_testimonials_shortcode() {
             $query->the_post();
             $job_title = get_post_meta(get_the_ID(), '_testimonial_job_title', true);
             $rating = get_post_meta(get_the_ID(), '_testimonial_rating', true);
-           $stars = str_repeat('⭐', $rating ? min(5, absint($rating)) : 5);
+            $stars = str_repeat('⭐', $rating ? min(5, absint($rating)) : 5);
             $image = get_the_post_thumbnail(get_the_ID(), 'thumbnail', array('class' => 'worknoon-author-img'));
 
             // Card wrapper
